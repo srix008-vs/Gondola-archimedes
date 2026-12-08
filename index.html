@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1d33" />
+  <title>Gondola Archimedes — Mountain Mechanical Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="gameContainer">
+    <!-- Fullscreen Responsive Game Canvas -->
+    <canvas id="gameCanvas" aria-label="Gondola Archimedes Game Canvas"></canvas>
+
+    <!-- In-Game Top HUD -->
+    <header id="hud" class="hidden" role="region" aria-label="Game Status">
+      <div class="hud-group hud-left">
+        <div class="hud-pill level-badge">
+          <span class="hud-label">LEVEL</span>
+          <span id="hudLevelNum" class="hud-value">1</span>
+          <span id="hudLevelName" class="hud-sub">First Rotation</span>
+        </div>
+
+        <div class="hud-pill water-badge" title="Delivered / Target (Supply Left)">
+          <span class="hud-icon" aria-hidden="true">💧</span>
+          <div class="hud-stack">
+            <span class="hud-label">WATER</span>
+            <span class="hud-value"><span id="hudDelivered">0</span>/<span id="hudTarget">5</span></span>
+          </div>
+          <span id="hudSupply" class="hud-supply" title="Reservoir Supply Remaining">Res: 8</span>
+        </div>
+
+        <div class="hud-pill timer-badge">
+          <span class="hud-icon" aria-hidden="true">⏱</span>
+          <div class="hud-stack">
+            <span class="hud-label">TIME</span>
+            <span id="hudTimer" class="hud-value">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-pill wind-badge" id="windBadge" title="Wind Direction & Strength">
+          <div class="wind-compass" aria-hidden="true">
+            <span id="hudWindArrow" class="wind-arrow">➤</span>
+          </div>
+          <div class="hud-stack">
+            <span class="hud-label">WIND <span id="hudWindDirLabel">CALM</span></span>
+            <div class="meter-track">
+              <div id="hudWindMeter" class="meter-fill wind-fill" style="width: 10%"></div>
+            </div>
+          </div>
+          <span id="hudWindValue" class="hud-mini-val">10%</span>
+        </div>
+
+        <div class="hud-pill tension-badge" id="tensionBadge" title="Cable Tension (Keep in Safe Range)">
+          <div class="hud-stack">
+            <span class="hud-label">CABLE TENSION</span>
+            <div class="meter-track tension-track">
+              <div class="safe-zone-band"></div>
+              <div id="hudTensionMeter" class="meter-fill tension-fill" style="width: 55%"></div>
+            </div>
+          </div>
+          <span id="hudTensionValue" class="hud-mini-val">55%</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btnHudSound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btnHudPause" class="icon-btn" type="button" title="Pause Game (P / Esc)" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <!-- Non-intrusive Objective / Tip Banner -->
+    <div id="levelHintToast" class="level-hint hidden" role="status">
+      <span id="levelHintText"></span>
+      <button id="btnDismissHint" type="button" aria-label="Dismiss Tip">✕</button>
+    </div>
+
+    <!-- Bottom Interactive Mechanical Control Panel -->
+    <footer id="controlsPanel" class="hidden" role="toolbar" aria-label="Machinery Controls">
+      <div class="selected-readout">
+        <button id="btnPrevMachine" class="mini-cycle-btn" type="button" title="Previous Machine" aria-label="Previous Machine">◀</button>
+        <div class="selected-info">
+          <span id="selectedMachineName" class="selected-name">Screw Pump #1</span>
+          <span id="selectedMachineState" class="selected-state">STOPPED • CW ↻</span>
+        </div>
+        <button id="btnNextMachine" class="mini-cycle-btn" type="button" title="Next Machine (Tab)" aria-label="Next Machine">▶</button>
+      </div>
+
+      <div class="control-buttons">
+        <button id="btnRotateLeft" class="ctrl-btn ctrl-rotate" type="button" title="Rotate Counter-Clockwise (A / Left)">
+          <span class="btn-glyph">↺</span>
+          <span class="btn-caption">LEFT</span>
+        </button>
+
+        <button id="btnStartStop" class="ctrl-btn ctrl-power" type="button" title="Start / Stop Selected Machine (Space)">
+          <span id="startStopGlyph" class="btn-glyph">▶</span>
+          <span id="startStopCaption" class="btn-caption">START</span>
+        </button>
+
+        <button id="btnRotateRight" class="ctrl-btn ctrl-rotate" type="button" title="Rotate Clockwise (D / Right)">
+          <span class="btn-glyph">↻</span>
+          <span class="btn-caption">RIGHT</span>
+        </button>
+
+        <div class="ctrl-divider" aria-hidden="true"></div>
+
+        <button id="btnZoomOut" class="ctrl-btn ctrl-util ctrl-zoom" type="button" title="Zoom Out">➖</button>
+        <button id="btnZoomReset" class="ctrl-btn ctrl-util ctrl-zoom" type="button" title="Reset Camera View">⌖</button>
+        <button id="btnZoomIn" class="ctrl-btn ctrl-util ctrl-zoom" type="button" title="Zoom In">➕</button>
+
+        <button id="btnResetLevel" class="ctrl-btn ctrl-util" type="button" title="Restart Level (R)">
+          <span class="btn-glyph">⟲</span>
+          <span class="btn-caption">RESET</span>
+        </button>
+
+        <button id="btnPauseBottom" class="ctrl-btn ctrl-util mobile-only-pause" type="button" title="Pause">
+          <span class="btn-glyph">⏸</span>
+          <span class="btn-caption">PAUSE</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- MAIN MENU OVERLAY -->
+    <section id="mainMenu" class="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="gameLogo">
+      <div class="menu-card main-menu-card">
+        <div class="logo-emblem" aria-hidden="true">⚙</div>
+        <h1 id="gameLogo" class="game-logo">
+          GONDOLA
+          <span>ARCHIMEDES</span>
+        </h1>
+        <p class="tagline">Alpine Mechanical Water-Transport Puzzle</p>
+
+        <div class="menu-actions">
+          <button id="btnPlay" class="primary-btn" type="button">
+            <span>▶</span> <span id="btnPlayLabel">PLAY</span>
+          </button>
+          <button id="btnLevelSelect" class="secondary-btn" type="button">
+            <span>🏔</span> LEVEL SELECT
+          </button>
+          <button id="btnHowToPlay" class="secondary-btn" type="button">
+            <span>📘</span> HOW TO PLAY
+          </button>
+          <div class="menu-row-split">
+            <button id="btnSettings" class="secondary-btn" type="button">
+              <span>⚙</span> SETTINGS
+            </button>
+            <button id="btnMenuSound" class="secondary-btn" type="button">
+              <span id="menuSoundIcon">🔊</span> <span id="menuSoundText">SOUND ON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-summary" id="menuProgressSummary">
+          Stars Earned: 0 / 30 • Unlocked: Level 1 / 10
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT MODAL -->
+    <section id="levelSelectModal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="levelSelectTitle">
+      <div class="menu-card wide-card">
+        <div class="modal-header">
+          <h2 id="levelSelectTitle">SELECT EXPEDITION</h2>
+          <button id="btnCloseLevels" class="close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="levelGrid" class="level-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY MODAL -->
+    <section id="howToPlayModal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="howToPlayTitle">
+      <div class="menu-card wide-card">
+        <div class="modal-header">
+          <h2 id="howToPlayTitle">ENGINEERING MANUAL</h2>
+          <button id="btnCloseHowTo" class="close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="manual-grid">
+          <div class="manual-item">
+            <h3>🌀 Archimedes Screw Pumps</h3>
+            <p>Rotate screws in the direction of the upward helix arrows to lift water parcels from lower reservoirs. Rotating the wrong way drives water backwards!</p>
+          </div>
+          <div class="manual-item">
+            <h3>⚙ Coupled Gear Trains</h3>
+            <p>Meshed gears spin in <strong>opposite directions</strong>. Smaller gears spin faster than larger ones. Heavy flywheels carry momentum even after power stops.</p>
+          </div>
+          <div class="manual-item">
+            <h3>🚡 Cable Sheaves & Tension</h3>
+            <p>Drive cable sheaves to ferry water gondolas across mountain chasms. Keep <strong>Cable Tension</strong> inside the green safe zone — excessive speed or storm gusts shake parcels loose!</p>
+          </div>
+          <div class="manual-item">
+            <h3>🌬 Crosswinds & Diverters</h3>
+            <p>Watch the <strong>Wind Indicator</strong> and pause or slow gondolas during red gusts. Use <strong>Diverter Gates</strong> and <strong>Tension Winches</strong> in advanced levels.</p>
+          </div>
+          <div class="manual-item">
+            <h3>🖥 Desktop Controls</h3>
+            <p><strong>Click</strong> a machine to select • <strong>Hold &amp; Drag</strong> to crank • <strong>A / D</strong> to rotate • <strong>Space</strong> to Start/Stop • <strong>Tab</strong> to switch • <strong>Wheel</strong> to zoom.</p>
+          </div>
+          <div class="manual-item">
+            <h3>📱 Touch Controls</h3>
+            <p><strong>Tap</strong> machinery to select • <strong>Swipe Left/Right</strong> to rotate • Use the large bottom <strong>Control Panel</strong> • <strong>Pinch</strong> to zoom.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btnManualOk" class="primary-btn compact-btn" type="button">GOT IT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS MODAL -->
+    <section id="settingsModal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="menu-card">
+        <div class="modal-header">
+          <h2 id="settingsTitle">SETTINGS</h2>
+          <button id="btnCloseSettings" class="close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Master Sound</span>
+            <input id="optSound" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>SFX Volume</span>
+            <input id="optSfxVol" type="range" min="0" max="100" value="75" />
+          </label>
+          <label class="setting-row">
+            <span>Wind Ambience</span>
+            <input id="optAmbience" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Storm Screen Shake</span>
+            <input id="optShake" type="checkbox" checked />
+          </label>
+        </div>
+        <div class="settings-danger">
+          <button id="btnResetSave" class="danger-btn" type="button">Reset Saved Progress</button>
+        </div>
+        <div class="modal-footer">
+          <button id="btnSettingsDone" class="primary-btn compact-btn" type="button">SAVE &amp; CLOSE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="pauseModal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="menu-card">
+        <h2 id="pauseTitle">SYSTEM PAUSED</h2>
+        <p id="pauseLevelInfo" class="modal-sub">Level 1 — First Rotation</p>
+        <div class="menu-actions">
+          <button id="btnResume" class="primary-btn" type="button">▶ RESUME</button>
+          <button id="btnPauseRestart" class="secondary-btn" type="button">⟲ RESTART LEVEL</button>
+          <button id="btnPauseSettings" class="secondary-btn" type="button">⚙ SETTINGS</button>
+          <button id="btnPauseMenu" class="secondary-btn" type="button">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <section id="victoryModal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+      <div class="menu-card victory-card">
+        <div class="victory-banner">EXPEDITION COMPLETE</div>
+        <h2 id="victoryTitle">CISTERN FILLED!</h2>
+        <div id="victoryStars" class="stars-showcase" aria-label="Stars Earned">
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">DELIVERED</span>
+            <span id="statDelivered" class="stat-val">5 / 5</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">EFFICIENCY</span>
+            <span id="statEfficiency" class="stat-val">100%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TIME</span>
+            <span id="statTime" class="stat-val">00:28</span>
+          </div>
+        </div>
+        <div class="menu-actions">
+          <button id="btnNextLevel" class="primary-btn" type="button">NEXT LEVEL ▶</button>
+          <div class="menu-row-split">
+            <button id="btnReplay" class="secondary-btn" type="button">⟲ REPLAY</button>
+            <button id="btnVictoryMenu" class="secondary-btn" type="button">🏠 MENU</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL FAILED OVERLAY -->
+    <section id="failModal" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="failTitle">
+      <div class="menu-card fail-card">
+        <div class="fail-banner">WATER SUPPLY DEPLETED</div>
+        <h2 id="failTitle">DELIVERY SHORTFALL</h2>
+        <p id="failReason" class="modal-sub">Not enough water remains to reach the cistern target.</p>
+        <div class="stats-grid two-col">
+          <div class="stat-box">
+            <span class="stat-label">DELIVERED</span>
+            <span id="failDelivered" class="stat-val">2 / 5</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PARCELS LOST</span>
+            <span id="failLost" class="stat-val">5</span>
+          </div>
+        </div>
+        <div class="menu-actions">
+          <button id="btnRetry" class="primary-btn" type="button">⟲ TRY AGAIN</button>
+          <button id="btnFailMenu" class="secondary-btn" type="button">🏠 MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
