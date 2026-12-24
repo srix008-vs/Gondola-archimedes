@@ -1138,3 +1138,8 @@ button:focus-visible,
   scrollbar-width: thin;
   scrollbar-color: var(--border-brass-soft) transparent;
 }
+
+.icon-btn,
+.mini-cycle-btn {
+  touch-action: manipulation;
+}
