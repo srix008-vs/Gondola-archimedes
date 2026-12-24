@@ -1108,3 +1108,9 @@ button:focus-visible,
     display: none !important;
   }
 }
+
+.hud-supply {
+  border: 1px solid rgba(212, 155, 66, 0.25);
+  border-radius: 8px;
+  padding: 2px 6px;
+}
