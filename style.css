@@ -1133,3 +1133,8 @@ button:focus-visible,
   background: rgba(56, 189, 248, 0.35);
   color: #ffffff;
 }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-brass-soft) transparent;
+}
