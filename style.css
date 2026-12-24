@@ -1071,3 +1071,19 @@ button:focus-visible,
 .ctrl-power:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 16px rgba(245, 158, 11, 0.5);
 }
+
+/* ==========================================================================
+   MOBILE TOUCH TARGET & LANDSCAPE SPACING
+   ========================================================================== */
+
+@media (max-width: 600px) {
+  .ctrl-btn {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+
+  .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
