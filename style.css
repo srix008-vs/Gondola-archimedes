@@ -966,3 +966,14 @@ body {
     top: 56px;
   }
 }
+
+/* ==========================================================================
+   ACCESSIBILITY: KEYBOARD FOCUS RINGS
+   ========================================================================== */
+
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+  box-shadow: var(--glow-cyan);
+}
