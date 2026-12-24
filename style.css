@@ -1059,3 +1059,15 @@ button:focus-visible,
 .modal-card {
   box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
+
+/* ==========================================================================
+   BRASS ACCENT & VICTORY BADGE POLISH
+   ========================================================================== */
+
+.level-badge {
+  box-shadow: inset 0 1px 0 rgba(212, 155, 66, 0.22), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.ctrl-power:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 16px rgba(245, 158, 11, 0.5);
+}
