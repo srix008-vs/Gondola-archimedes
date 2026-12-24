@@ -31,3 +31,10 @@ python3 -m http.server 8080
 ```
 
 Then visit `http://localhost:8080`.
+
+## Accessibility & Polish
+
+- Full keyboard navigation with `focus-visible` outlines
+- Screen-reader `aria-live` updates for water delivery progress
+- `prefers-reduced-motion` support for motion-sensitive players
+- Mobile-optimized touch targets and `touch-action: manipulation`
