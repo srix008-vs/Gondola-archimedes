@@ -106,7 +106,12 @@ body {
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border-ice);
   border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.hud-pill:hover {
+  border-color: rgba(125, 211, 252, 0.55);
 }
 
 .level-badge {
