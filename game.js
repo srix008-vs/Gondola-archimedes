@@ -2085,6 +2085,21 @@
   }
 
   function drawBackgroundMountains() {
+    // Subtle alpine starlight twinkle in upper sky
+    const nowSec = performance.now() * 0.0018;
+    const stars = [
+      [110, 58], [240, 42], [385, 75], [510, 38],
+      [670, 62], [815, 44], [1120, 55], [1230, 82]
+    ];
+    for (let i = 0; i < stars.length; i++) {
+      const [sx, sy] = stars[i];
+      const alpha = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(nowSec + i * 1.7));
+      ctx.fillStyle = `rgba(224, 242, 254, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Pale winter sun halo
     const sunGrad = ctx.createRadialGradient(980, 125, 10, 980, 125, 160);
     sunGrad.addColorStop(0, 'rgba(224, 242, 254, 0.72)');
